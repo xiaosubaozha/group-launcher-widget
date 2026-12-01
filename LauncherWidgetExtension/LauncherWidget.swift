@@ -106,10 +106,10 @@ struct LauncherWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             LauncherWidgetEntryView(entry: entry)
+                .containerBackground(Color.clear, for: .widget)
         }
         .configurationDisplayName("分组启动器")
         .description("毛玻璃分组 + 右边分类切换条，点图标直接打开对应 App。")
         .supportedFamilies([.systemLarge])
-        .containerBackground(Color.clear, for: .widget)
     }
 }
