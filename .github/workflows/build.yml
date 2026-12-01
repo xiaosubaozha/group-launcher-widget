@@ -19,12 +19,13 @@ jobs:
 
       - name: Build (unsigned)
         run: |
+          set -o pipefail
           xcodebuild -project LauncherWidget.xcodeproj \
             -target LauncherWidget \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
-            clean build
+            clean build 2>&1 | tee build.log
           BUILT_PRODUCTS_DIR=$(xcodebuild -project LauncherWidget.xcodeproj -target LauncherWidget -configuration Release -destination 'generic/platform=iOS' -showBuildSettings | grep -m1 'BUILT_PRODUCTS_DIR' | sed 's/.*= //')
           echo "APP_PATH=$BUILT_PRODUCTS_DIR/LauncherWidget.app" >> "$GITHUB_ENV"
 
@@ -55,3 +56,11 @@ jobs:
         with:
           name: LauncherWidget-unsigned.ipa
           path: LauncherWidget-unsigned.ipa
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build.log
+          path: build.log
+          if-no-files-found: warn
