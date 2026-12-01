@@ -8,9 +8,9 @@ MoYo 风格的 iPhone 分组启动器小组件：毛玻璃分组（3 组 × 4 �
 一个一次性的验证原型，用来回答一个问题：**能不能不花钱，给 iPhone 做
 一个类似 MoYo 图标启动的小组件 App，走 SideStore 免费装上？**
 
-- SwiftUI App（只是一个壳）+ WidgetKit 小组件扩展
+- SwiftUI App（编辑器：自己选 App、分组）+ WidgetKit 小组件扩展
 - 部署目标 iOS 17.0（可交互小组件需要 iOS 17+）
-- 分组和 App 列表默认写死在小组件里（`LauncherWidgetExtension/LauncherData.swift`）
+- 分组和 App 列表默认写死在小组件里（`LauncherWidgetExtension/LauncherData.swift`）；主 App 里可以自己选 App、分组，保存后写进 App Groups 共享数据，小组件优先读保存过的分组，没保存过时用默认写死的分组
 - 主 App 和小组件之间用 App Groups 共享数据：两边各有一份 entitlements
   文件声明 `group.com.xiaosubaozha.launcherwidget`；打包前用 entitlements
   做 ad-hoc 临时签名，让 SideStore 在安装时读到权限申请并授予（改写后

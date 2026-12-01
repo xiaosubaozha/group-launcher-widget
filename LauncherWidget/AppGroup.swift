@@ -35,3 +35,51 @@ enum AppGroup {
         sharedDefaults ?? .standard
     }
 }
+
+// MARK: - Saved groups (shared between the app and the widget)
+
+/// One app the user picked in the main app, as stored in the shared defaults.
+/// Stored as plain data (name / scheme / SF Symbol) so the widget only has
+/// to decode and render — it never needs the app catalog.
+struct StoredApp: Codable, Equatable, Identifiable {
+    let name: String
+    let scheme: String
+    let symbol: String
+
+    var id: String { name + "|" + scheme }
+
+    static func == (lhs: StoredApp, rhs: StoredApp) -> Bool {
+        lhs.name == rhs.name && lhs.scheme == rhs.scheme && lhs.symbol == rhs.symbol
+    }
+}
+
+struct StoredGroup: Codable, Equatable {
+    let title: String
+    var apps: [StoredApp]
+}
+
+struct StoredCategory: Codable, Equatable {
+    let id: String
+    var groups: [StoredGroup]
+}
+
+/// Reads / writes the user's saved groups in the shared App Group defaults.
+/// The widget prefers these over its hardcoded groups; when nothing was
+/// saved (or the group was not granted) the widget falls back to hardcoded.
+enum SharedStore {
+    static let savedCategoriesKey = "savedCategories.v1"
+
+    static func loadSavedCategories(from defaults: UserDefaults) -> [StoredCategory]? {
+        guard let data = defaults.data(forKey: savedCategoriesKey) else { return nil }
+        return try? JSONDecoder().decode([StoredCategory].self, from: data)
+    }
+
+    static func saveCategories(_ categories: [StoredCategory], to defaults: UserDefaults) {
+        guard let data = try? JSONEncoder().encode(categories) else { return }
+        defaults.set(data, forKey: savedCategoriesKey)
+    }
+
+    static func clearSavedCategories(in defaults: UserDefaults) {
+        defaults.removeObject(forKey: savedCategoriesKey)
+    }
+}

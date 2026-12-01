@@ -105,4 +105,30 @@ enum LauncherData {
             ]),
         ]),
     ]
+
+    /// Categories with the user's saved groups applied, if any were saved in
+    /// the main app. Saved groups only replace the groups of a category with
+    /// the same id; anything missing falls back to the hardcoded groups, so
+    /// the widget never shows a blank screen.
+    static func resolvedCategories() -> [LauncherCategory] {
+        guard let defaults = AppGroup.sharedDefaults,
+              let saved = SharedStore.loadSavedCategories(from: defaults) else {
+            return categories
+        }
+        return categories.map { hardcoded in
+            guard let stored = saved.first(where: { $0.id == hardcoded.id }) else {
+                return hardcoded
+            }
+            let groups = stored.groups.map { storedGroup in
+                LauncherGroup(
+                    title: storedGroup.title,
+                    apps: storedGroup.apps.map { storedApp in
+                        LauncherApp(name: storedApp.name, scheme: storedApp.scheme, symbol: storedApp.symbol)
+                    }
+                )
+            }
+            guard !groups.isEmpty else { return hardcoded }
+            return LauncherCategory(id: hardcoded.id, title: hardcoded.title, groups: groups)
+        }
+    }
 }

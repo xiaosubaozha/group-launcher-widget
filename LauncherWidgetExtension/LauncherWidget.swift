@@ -16,10 +16,10 @@ struct Provider: TimelineProvider {
     }
 
     private func currentCategory() -> LauncherCategory {
+        let all = LauncherData.resolvedCategories()
         let id = AppGroup.categoryDefaults.string(forKey: "selectedCategory")
-            ?? LauncherData.categories[0].id
-        return LauncherData.categories.first(where: { $0.id == id })
-            ?? LauncherData.categories[0]
+            ?? all[0].id
+        return all.first(where: { $0.id == id }) ?? all[0]
     }
 }
 
