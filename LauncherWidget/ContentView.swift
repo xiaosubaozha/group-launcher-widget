@@ -101,6 +101,7 @@ struct ContentView: View {
                         .buttonStyle(.borderedProminent)
                     Button("恢复默认分组", role: .destructive) { showResetConfirm = true }
                         .frame(maxWidth: .infinity)
+                        .buttonStyle(.bordered)
                     if let savedMessage {
                         Text(savedMessage)
                             .font(.footnote)
